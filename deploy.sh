@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
+# USANG (2026-12-01): SIAKAD sudah pindah dari box ini ke siakad-app-1/2
+# (lihat update.sh dan ../infra/inventory.yml). Disimpan hanya sebagai arsip.
+#
 # Script Deployment Otomatis - SIAKAD YAPI
 # Domain   : siakad.yapinet.id
 # Target   : 103.94.239.109 (Ubuntu 22.04)

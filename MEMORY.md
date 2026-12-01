@@ -32,16 +32,21 @@
 ---
 
 ## 🌐 Server Produksi & Konfigurasi Host
-- **IP VPS**: `103.94.239.109` (Port 22, User: `odoo-yapi`)
-- **SSH Key**: `/Users/yapi/Adi/SSH/y4p1.pem`
-- **Domain SIAKAD**: `https://siakad.yapinet.id` (Port internal Docker: `8091`)
-- **Co-existing Apps**: **Odoo 18 Akuntansi** (`https://akunting.yapinet.id` di port host 8069 & 8072, DB Postgres 14 host) -> **TIDAK BOLEH DIGANGGU**.
+- **Node** (sejak 2026-09-22, topologi lengkap di `../infra/inventory.yml`):
+  - `siakad-app-1` — wg `10.20.30.21`, publik `139.190.97.177` — web + queue + **scheduler** + server NFS storage
+  - `siakad-app-2` — wg `10.20.30.22`, publik `139.190.97.178` — web + queue saja
+- **Akses**: `ssh -i /Users/yapi/Adi/SSH/y4p1.pem pmb-siakad@10.20.30.2x` lewat WireGuard (SSH publik ditutup). App di `~/siakad-app`.
+- **Scheduler hanya di app-1**: service `scheduler` di profile compose `scheduler`, cuma `.env` app-1 yang berisi `COMPOSE_PROFILES=scheduler`.
+- **Database**: cluster Patroni bersama PMB (`DB_HOST=10.20.30.1`, port 5000), bukan postgres lokal.
+- **Domain SIAKAD**: `https://siakad.yapinet.id` lewat Cloudflare tunnel `pmb-siakad-lb`.
+- **Mekari Qontak**: kedua IP publik node SIAKAD diblok WAF Mekari (Alibaba ESA, RuleID 23800888) per 2026-12-01 — perlu di-unblock/whitelist oleh Mekari.
+- Server lama `103.94.239.109` (box Odoo) **tidak lagi dipakai SIAKAD**.
 
 ---
 
 ## 🚀 Skrip Deployment & Pembaruan
-- `deploy.sh`: Skrip instalasi lengkap / full setup dari macOS ke VPS.
-- `update.sh`: Skrip pembaruan cepat satu perintah (rsync, docker build/restart, migrasi DB, refresh cache, sync volume aset statis).
+- `deploy.sh`: **usang** — setup awal untuk box Odoo lama, jangan dipakai untuk topologi sekarang.
+- `update.sh`: deploy rutin ke app-1 lalu app-2 (rsync, build, recreate, migrasi sekali dari app-1, refresh cache). `bash update.sh` atau `bash update.sh app-2`.
 - `scripts/setup-ssl.sh`: Otomasi setup & renew sertifikat SSL Let's Encrypt.
 - `scripts/nginx-siakad.conf`: Template Nginx host.
 

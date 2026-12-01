@@ -3,8 +3,11 @@ services:
   # Patroni cluster instead (DB_HOST=10.20.30.1, DB_PORT=5000 via the LB, see
   # infra/README.md "Kenapa app connect DB lewat LB"). Left defined, same as
   # PMB's own compose file, only for local/dev convenience - never brought up
-  # in production.
+  # in production. The "local-db" profile enforces that: a bare
+  # `docker compose up -d` (what update.sh runs) skips it unless
+  # COMPOSE_PROFILES names local-db.
   postgres:
+    profiles: ["local-db"]
     image: postgres:17-alpine
     container_name: siakad-postgres
     restart: unless-stopped
@@ -66,7 +69,15 @@ services:
   # instance, bukan dua") - two schedule:work processes would run every
   # Schedule::command() twice per interval, including the one that times out
   # abandoned payments.
+  #
+  # Enforced, not just documented: the service sits behind the "scheduler"
+  # profile, and only siakad-app-1's .env sets COMPOSE_PROFILES=scheduler.
+  # A plain `docker compose up -d` on siakad-app-2 therefore never starts it
+  # (it did until 2026-12-01 - both nodes ran schedule:work for ~10 weeks).
+  # Never name `scheduler` explicitly in a command on app-2: naming a
+  # profiled service activates it regardless of COMPOSE_PROFILES.
   scheduler:
+    profiles: ["scheduler"]
     build:
       context: .
       dockerfile: docker/php/Dockerfile

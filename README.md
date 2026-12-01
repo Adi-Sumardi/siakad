@@ -28,7 +28,7 @@ belajar dua hal berbeda:
 | Frontend | Next.js 16 (App Router) + shadcn/ui + Tailwind v4 |
 | Pembayaran | Virtual Account Bank Muamalat (e-SPP billing API) — khusus per anak per jenis biaya |
 | Notifikasi | Sendago (email + WhatsApp) |
-| Deploy | Docker Compose di VPS (103.94.239.109, berbagi box dengan Odoo 18), `update.sh` untuk update rutin |
+| Deploy | Docker Compose di `siakad-app-1`/`siakad-app-2` (10.20.30.21/.22 via WireGuard, DB di cluster Patroni bersama PMB, ingress lewat Cloudflare tunnel `pmb-siakad-lb`), `update.sh` untuk update rutin |
 
 ## Dokumen
 
