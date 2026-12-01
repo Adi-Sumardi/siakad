@@ -102,7 +102,7 @@ services:
       - siakad-net
 
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.30.8-alpine
     container_name: siakad-nginx
     restart: unless-stopped
     depends_on:
